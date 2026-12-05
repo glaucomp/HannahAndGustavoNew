@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/i18n';
 
-const TARGET = new Date('2027-04-24T11:00:00+10:00').getTime();
+const TARGET = new Date('2027-04-24T15:30:00+10:00').getTime();
 
 const diff = () => {
     const ms = Math.max(0, TARGET - Date.now());
@@ -35,10 +35,10 @@ const Countdown = () => {
         <div className="flex items-start justify-center gap-6 sm:gap-12">
             {units.map((u) => (
                 <div key={u.label} className="text-center">
-                    <div className="font-display text-4xl font-semibold text-white sm:text-6xl">
+                    <div className="font-display text-4xl font-semibold sm:text-6xl">
                         {String(u.value).padStart(2, '0')}
                     </div>
-                    <div className="mt-2 text-[10px] font-semibold uppercase tracking-widest-xl text-white sm:text-xs">{u.label}</div>
+                    <div className="mt-2 text-[10px] font-semibold uppercase tracking-widest-xl sm:text-xs">{u.label}</div>
                 </div>
             ))}
         </div>

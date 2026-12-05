@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import pb from '@/lib/pocketbaseClient';
 import Sprig from '@/components/wedding/Sprig';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/i18n';
 
-const initial = { full_name: '', email: '', phone: '', attending: 'yes', guests: 1, message: '' };
+const initial = { full_name: '', email: '', phone: '', attending: 'yes', message: '' };
 
 const fieldClass =
     'w-full border-b border-input bg-transparent px-0 py-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none transition-colors';
@@ -21,13 +21,18 @@ const RsvpForm = () => {
         setStatus('loading');
         setError('');
 
+        const names = form.full_name
+            .split(/\n|,/)
+            .map((name) => name.trim())
+            .filter(Boolean);
+
         try {
             await pb.collection('rsvps').create({
-                full_name: form.full_name.trim(),
+                full_name: names.join('\n'),
                 email: form.email.trim(),
                 phone: form.phone.trim(),
                 attending: form.attending,
-                guests: form.attending === 'yes' ? Number(form.guests) || 1 : 0,
+                guests: form.attending === 'yes' ? Math.min(12, Math.max(1, names.length)) : 0,
                 message: form.message.trim(),
             });
             setStatus('done');
@@ -41,7 +46,7 @@ const RsvpForm = () => {
         return (
             <div className="mx-auto max-w-md border border-border bg-card px-8 py-14 text-center">
                 <Sprig className="mx-auto h-8 w-28 text-primary" />
-                <h3 className="font-display mt-6 text-3xl font-light">{t.rsvp.thanks}</h3>
+                <h3 className="font-display mt-6 text-3xl font-semibold">{t.rsvp.thanks}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t.rsvp.thanksBody}</p>
                 <button
                     type="button"
@@ -64,19 +69,41 @@ const RsvpForm = () => {
                     <label htmlFor="full_name" className="text-[10px] uppercase tracking-widest-xl text-muted-foreground">
                         {t.rsvp.fullName}
                     </label>
-                    <input id="full_name" required value={form.full_name} onChange={set('full_name')} className={fieldClass} placeholder={t.rsvp.fullNamePlaceholder} />
+                    <textarea
+                        id="full_name"
+                        required
+                        rows={4}
+                        value={form.full_name}
+                        onChange={set('full_name')}
+                        className={`${fieldClass} resize-none`}
+                        placeholder={t.rsvp.fullNamePlaceholder}
+                    />
                 </div>
                 <div className="flex flex-col gap-2">
                     <label htmlFor="email" className="text-[10px] uppercase tracking-widest-xl text-muted-foreground">
                         {t.rsvp.email}
                     </label>
-                    <input id="email" type="email" required value={form.email} onChange={set('email')} className={fieldClass} placeholder="you@email.com" />
+                    <input
+                        id="email"
+                        type="email"
+                        required
+                        value={form.email}
+                        onChange={set('email')}
+                        className={fieldClass}
+                        placeholder="you@email.com"
+                    />
                 </div>
                 <div className="flex flex-col gap-2">
                     <label htmlFor="phone" className="text-[10px] uppercase tracking-widest-xl text-muted-foreground">
                         {t.rsvp.phone}
                     </label>
-                    <input id="phone" value={form.phone} onChange={set('phone')} className={fieldClass} placeholder="+61 400 000 000" />
+                    <input
+                        id="phone"
+                        value={form.phone}
+                        onChange={set('phone')}
+                        className={fieldClass}
+                        placeholder="+61 400 000 000"
+                    />
                 </div>
             </div>
 
@@ -103,20 +130,18 @@ const RsvpForm = () => {
                 </div>
             </fieldset>
 
-            {form.attending === 'yes' && (
-                <div className="flex flex-col gap-2">
-                    <label htmlFor="guests" className="text-[10px] uppercase tracking-widest-xl text-muted-foreground">
-                        {t.rsvp.guests}
-                    </label>
-                    <input id="guests" type="number" min="1" max="12" value={form.guests} onChange={set('guests')} className={fieldClass} />
-                </div>
-            )}
-
             <div className="flex flex-col gap-2">
                 <label htmlFor="message" className="text-[10px] uppercase tracking-widest-xl text-muted-foreground">
                     {t.rsvp.note}
                 </label>
-                <textarea id="message" rows={3} value={form.message} onChange={set('message')} className={`${fieldClass} resize-none`} placeholder={t.rsvp.notePlaceholder} />
+                <textarea
+                    id="message"
+                    rows={3}
+                    value={form.message}
+                    onChange={set('message')}
+                    className={`${fieldClass} resize-none`}
+                    placeholder={t.rsvp.notePlaceholder}
+                />
             </div>
 
             {error && <p className="text-xs text-destructive">{error}</p>}

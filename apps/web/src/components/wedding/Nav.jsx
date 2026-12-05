@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import LanguageToggle from '@/components/wedding/LanguageToggle';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { LanguageSwitch, useLanguage } from '@/i18n';
 
 const Nav = () => {
     const { t } = useLanguage();
@@ -25,7 +24,10 @@ const Nav = () => {
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
-    const linkColor = solid || open ? 'text-foreground' : 'text-white';
+    const overHero = !solid && !open;
+    const linkColor = overHero
+        ? 'text-[#F4EDE2] [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]'
+        : 'text-foreground';
 
     return (
         <header
@@ -33,30 +35,30 @@ const Nav = () => {
                 solid || open ? 'border-b border-border bg-background/95 backdrop-blur' : 'bg-transparent'
             }`}
         >
-            <div className="mx-auto flex max-w-[72rem] items-center justify-between gap-4 px-6 py-4">
-                <a href="#home" className={`font-display text-xl font-semibold tracking-[0.2em] ${linkColor}`}>
+            <div className="mx-auto flex max-w-[72rem] items-center justify-between gap-4 px-6 py-5">
+                <a href="#home" className={`font-display text-3xl font-bold tracking-[0.18em] sm:text-4xl ${linkColor}`}>
                     H &amp; G
                 </a>
-                <div className="flex items-center gap-6 sm:gap-8">
-                    <nav className="hidden items-center gap-9 md:flex">
-                        {links.map((l) => (
-                            <a
-                                key={l.href}
-                                href={l.href}
-                                className={`text-[10px] font-semibold uppercase tracking-widest-xl transition-opacity hover:opacity-60 ${linkColor}`}
-                            >
-                                {l.label}
-                            </a>
-                        ))}
-                    </nav>
-                    <LanguageToggle className={linkColor} />
+                <nav className="hidden items-center gap-8 md:flex">
+                    {links.map((l) => (
+                        <a
+                            key={l.href}
+                            href={l.href}
+                            className={`text-xs font-bold uppercase tracking-[0.22em] transition-opacity hover:opacity-60 sm:text-sm ${linkColor}`}
+                        >
+                            {l.label}
+                        </a>
+                    ))}
+                </nav>
+                <div className="flex items-center gap-3 sm:gap-4">
+                    <LanguageSwitch className={linkColor} />
                     <button
                         type="button"
                         aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
                         onClick={() => setOpen((v) => !v)}
-                        className={`flex h-11 w-11 items-center justify-center md:hidden ${linkColor}`}
+                        className={`flex h-12 w-12 items-center justify-center md:hidden ${linkColor}`}
                     >
-                        {open ? <X size={20} strokeWidth={1.2} /> : <Menu size={20} strokeWidth={1.2} />}
+                        {open ? <X size={26} strokeWidth={2.4} /> : <Menu size={26} strokeWidth={2.4} />}
                     </button>
                 </div>
             </div>
@@ -67,7 +69,7 @@ const Nav = () => {
                             key={l.href}
                             href={l.href}
                             onClick={() => setOpen(false)}
-                            className="block border-b border-border/60 py-4 text-[11px] uppercase tracking-widest-xl text-foreground"
+                            className="block border-b border-border/60 py-4 text-sm font-bold uppercase tracking-[0.22em] text-foreground"
                         >
                             {l.label}
                         </a>
